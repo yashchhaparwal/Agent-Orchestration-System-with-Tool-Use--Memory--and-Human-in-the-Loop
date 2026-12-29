@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { Bot, CheckSquare, GitBranch, Activity, ListTodo, Send, Brain, BarChart2 } from 'lucide-react'
 import { useHealth } from '@/api/hooks'
+import { DEMO_MODE } from '@/demo/flag'
 import clsx from 'clsx'
 
 const navItems = [
@@ -119,9 +120,11 @@ export default function Layout() {
           <div className="glass px-3 py-2.5 flex items-center gap-2.5">
             <StatusDot online={online} />
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-300 truncate">API Backend</p>
+              <p className="text-xs font-medium text-slate-300 truncate">
+                {DEMO_MODE ? 'Recorded demo' : 'API Backend'}
+              </p>
               <p className={clsx('text-xs truncate', online ? 'text-success-400' : 'text-slate-500')}>
-                {online ? 'Online' : 'Offline'}
+                {DEMO_MODE ? 'Replaying real runs' : online ? 'Online' : 'Offline'}
               </p>
             </div>
             <Activity className="h-3.5 w-3.5 text-slate-600 ml-auto flex-shrink-0" />
@@ -131,6 +134,13 @@ export default function Layout() {
 
       {/* ── Main content ─────────────────────────────────────────────────── */}
       <main className="flex-1 overflow-y-auto">
+        {DEMO_MODE && (
+          <div className="sticky top-0 z-20 border-b border-brand-500/20 bg-brand-600/20 px-5 py-2 text-xs text-brand-200 backdrop-blur">
+            <strong className="font-semibold">Recorded demo.</strong> This replays real, completed
+            Foreman runs (plan, agents, tool calls, approval, trace) with no backend. Submitting, deciding and
+            deleting are turned off.
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

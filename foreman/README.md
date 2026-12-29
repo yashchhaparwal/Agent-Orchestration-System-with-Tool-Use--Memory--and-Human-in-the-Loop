@@ -101,6 +101,21 @@ do not expose port 3000.
 | Stats | tasks, completion, escalation and approval rates, tool mix, latency, **unapproved destructive actions (must be 0)**, the last eval headline |
 | Traces | one task as execution steps and a span tree (from Jaeger), a span inspector, **replay from a checkpoint**, replay diff |
 
+### Deploy the web app to Vercel
+
+Only the web app goes to Vercel; the API, worker, tool servers and stores run elsewhere.
+`frontend/middleware.ts` asks for a password on every request (HTTP Basic, any user name), then
+forwards `/api/*` to the backend and adds the API key. It serves nothing until configured.
+
+```bash
+cd frontend
+vercel link
+vercel env add APP_PASSWORD production   # at least 12 characters
+vercel env add BACKEND_URL production    # e.g. https://your-service.onrender.com
+vercel env add API_KEY production        # the backend's API_KEY: long and random
+vercel --prod
+```
+
 ## Evals and replay
 
 ```bash

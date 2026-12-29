@@ -87,3 +87,18 @@ async def test_database_query_guard_and_cap(settings: Settings, tmp_path: Path) 
             await _call(server, "query", sql="DELETE FROM loans")
     finally:
         srv.text = original  # type: ignore[assignment]
+
+
+async def test_db_query_error_is_a_readable_tool_error(settings: Settings) -> None:
+    """A database error (unknown table) must reach the model as a message it can act on."""
+    import packages.tools.mcp_servers.database.server as srv
+
+    server = build_db(settings, engine=create_engine("sqlite://"))
+    original = srv.text  # SQLite has no SET TRANSACTION; neutralise the Postgres statements
+    srv.text = lambda s: original("SELECT 1") if s.startswith("SET ") else original(s)  # type: ignore[assignment]
+    try:
+        with pytest.raises(ToolFailedError) as e:
+            await _call(server, "query", sql="select * from no_such_table")
+    finally:
+        srv.text = original  # type: ignore[assignment]
+    assert "query failed" in str(e.value) and "no_such_table" in str(e.value)

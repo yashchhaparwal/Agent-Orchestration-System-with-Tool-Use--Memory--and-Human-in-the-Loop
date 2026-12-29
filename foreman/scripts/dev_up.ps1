@@ -16,7 +16,7 @@ Set-Location $root
 $runDir = Join-Path $root ".run"
 $logDir = Join-Path $runDir "logs"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
-$postgresPort = 55432
+$postgresPort = 15432  # 55432 can fall inside a Windows reserved range (netsh ... excludedportrange)
 $env:FOREMAN_POSTGRES_PORT = "$postgresPort"
 $env:DATABASE_URL = "postgresql+psycopg://foreman:foreman@127.0.0.1:$postgresPort/foreman"
 $env:DATABASE_URL_READONLY = "postgresql+psycopg://foreman_ro:foreman_ro@127.0.0.1:$postgresPort/foreman"

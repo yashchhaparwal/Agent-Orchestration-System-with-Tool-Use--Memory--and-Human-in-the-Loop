@@ -1,6 +1,9 @@
 # secrets
 .env
+.env*.local
 *.pem
+# vercel project link
+.vercel/
 # python
 .venv/
 __pycache__/
