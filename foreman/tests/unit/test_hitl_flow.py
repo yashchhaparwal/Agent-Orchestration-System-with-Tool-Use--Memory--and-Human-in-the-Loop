@@ -118,7 +118,8 @@ async def test_l2_modify_with_bad_arguments_does_not_execute(tmp_path: Path) -> 
         for c in sc.calls
         if c["role"] == "specialist"
         for m in c["messages"]
-        if m.get("role") == "tool" and m.get("name") == "actions_send_email"
+        # tool messages carry only the call id, not the tool name (see loop/messages.py)
+        if m.get("role") == "tool" and str(m.get("tool_call_id", "")).startswith("email-C-")
     ]
     assert tool_msg and "do not match the tool schema" in tool_msg[-1]["content"]
 

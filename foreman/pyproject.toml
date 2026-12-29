@@ -38,6 +38,8 @@ dependencies = [
     "httpx>=0.27",
     # tool argument validation
     "jsonschema>=4.26.0",
+    "opentelemetry-instrumentation-fastapi>=0.65b0",
+    "opentelemetry-instrumentation-celery>=0.65b0",
 ]
 
 [project.optional-dependencies]

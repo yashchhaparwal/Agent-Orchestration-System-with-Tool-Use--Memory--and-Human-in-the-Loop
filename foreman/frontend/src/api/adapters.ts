@@ -1,4 +1,5 @@
 // Turns Foreman's task views and flat span lists into what the Traces screens draw.
+import { DEMO_MODE } from '@/demo/flag'
 import type { BackendTaskStatus, TaskView, TraceStatus } from '@/types'
 import type { RawSpan, TaskTrace, TraceSpan } from '@/types/trace'
 
@@ -14,7 +15,9 @@ const STATUS: Record<BackendTaskStatus, TraceStatus> = {
 }
 
 export function toTaskTrace(view: TaskView): TaskTrace {
-  const end = TERMINAL.includes(view.status) ? new Date(view.updated_at).getTime() : Date.now()
+  // a recording is frozen: a task paused for approval must not keep "running" in the viewer's clock
+  const frozen = DEMO_MODE || TERMINAL.includes(view.status)
+  const end = frozen ? new Date(view.updated_at).getTime() : Date.now()
   return {
     run_id: view.task_id,
     user_id: view.user_id,

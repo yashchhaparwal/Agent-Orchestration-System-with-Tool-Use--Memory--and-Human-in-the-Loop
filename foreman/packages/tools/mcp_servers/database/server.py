@@ -10,6 +10,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import DBAPIError
 
 from packages.shared.config import Settings, get_settings
 from packages.tools.mcp_servers.common import make_server, run
@@ -80,12 +81,19 @@ def build_server(settings: Settings, engine: Engine | None = None) -> MCPServer:
             raise ToolError(f"rejected: {e}") from e
         cap = max(1, min(int(max_rows), 1000))
         wrapped = f"SELECT * FROM ({statement}) AS q LIMIT :cap"
-        with db.begin() as conn:
-            conn.execute(text("SET TRANSACTION READ ONLY"))
-            conn.execute(text(f"SET LOCAL statement_timeout = {STATEMENT_TIMEOUT_MS}"))
-            result = conn.execute(text(wrapped), {"cap": cap + 1})
-            columns = list(result.keys())
-            rows = [dict(zip(columns, (_jsonable(v) for v in row), strict=True)) for row in result]
+        try:
+            with db.begin() as conn:
+                conn.execute(text("SET TRANSACTION READ ONLY"))
+                conn.execute(text(f"SET LOCAL statement_timeout = {STATEMENT_TIMEOUT_MS}"))
+                result = conn.execute(text(wrapped), {"cap": cap + 1})
+                columns = list(result.keys())
+                rows = [
+                    dict(zip(columns, (_jsonable(v) for v in row), strict=True)) for row in result
+                ]
+        except DBAPIError as e:
+            # e.g. an unknown table or column: say so, so the agent can call `schema` and retry
+            reason = str(getattr(e, "orig", e)).strip().splitlines()[0][:300]
+            raise ToolError(f"query failed: {reason}. Call `schema` to see the real tables.") from e
         truncated = len(rows) > cap
         rows = rows[:cap]
         return {"columns": columns, "rows": rows, "row_count": len(rows), "truncated": truncated}

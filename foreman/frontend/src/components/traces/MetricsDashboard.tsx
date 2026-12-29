@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { ShieldCheck, ShieldAlert } from 'lucide-react'
 import clsx from 'clsx'
 import { useStats } from '@/api/hooks'
+import { DEMO_MODE } from '@/demo/flag'
 import BarChart from '@/components/BarChart'
 import { Empty, ErrorBox, Pill, shortTime } from '@/components/ui'
 
@@ -56,6 +57,11 @@ export default function MetricsDashboard() {
   return (
     <div className="space-y-6">
       <ErrorBox error={error} prefix="Could not refresh stats" />
+      {DEMO_MODE ? (
+        <p className="text-xs text-slate-400">
+          These numbers cover only the {tasks.total} completed runs picked for this demo, not every run.
+        </p>
+      ) : (
       <label className="flex items-center gap-3 text-xs text-slate-400">
         Window: last {days} day{days === 1 ? '' : 's'}
         <input
@@ -64,6 +70,7 @@ export default function MetricsDashboard() {
           onChange={(e) => setDays(Number(e.target.value))}
         />
       </label>
+      )}
 
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         <Tile label="Tasks" value={tasks.total} />
@@ -93,7 +100,9 @@ export default function MetricsDashboard() {
       <div className="space-y-3">
         <h2 className="text-sm font-bold text-white">Last eval run</h2>
         {!ev ? (
-          <Empty>No eval report yet — run <code>uv run python -m packages.evals.runner --k 3</code></Empty>
+          DEMO_MODE
+            ? <Empty>Eval results are not part of this demo.</Empty>
+            : <Empty>No eval report yet — run <code>uv run python -m packages.evals.runner --k 3</code></Empty>
         ) : (
           <>
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import axios from 'axios'
+import { DEMO_MODE } from '@/demo/flag'
 import type {
   MemoryUser, OutboxEntry, RunTaskRequest, StoredMemory, TaskSummary, TaskView,
 } from '@/types'
@@ -13,6 +14,11 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
   timeout: 60_000,
 })
+
+// Recorded-demo build: answer from src/demo/recording.json, no backend needed (loaded only then).
+if (DEMO_MODE) {
+  api.defaults.adapter = async (config) => (await import('@/demo/adapter')).demoAdapter(config)
+}
 
 // ── Response interceptor — surface the API's problem+json messages ─────────
 api.interceptors.response.use(

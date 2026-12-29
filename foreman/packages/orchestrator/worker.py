@@ -14,10 +14,11 @@ from typing import Any
 
 import structlog
 from celery import Celery
-from celery.signals import worker_ready
+from celery.signals import worker_process_init, worker_ready
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.types import Command
+from opentelemetry.instrumentation.celery import CeleryInstrumentor
 
 from packages.orchestrator.graph.build_graph import build_graph
 from packages.orchestrator.graph.serde import checkpoint_serde
@@ -55,6 +56,17 @@ celery_app.conf.update(
         "consolidate-memory": {"task": "foreman.consolidate_memory", "schedule": 86400.0},
     },
 )
+
+# Automatic spans for publishing and running jobs. The sender puts the trace context in the message
+# headers, so the worker's spans join the trace of the API request that queued the job.
+CeleryInstrumentor().instrument()  # type: ignore[no-untyped-call]
+
+
+@worker_process_init.connect  # type: ignore[untyped-decorator]
+def _trace_worker_process(**_: Any) -> None:
+    # before the first job: its span starts before execute_task could configure tracing
+    configure_tracing(_settings)
+
 
 TASK_NAME = "foreman.run_task"
 RESUME_TASK_NAME = "foreman.resume_task"

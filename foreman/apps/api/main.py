@@ -8,6 +8,7 @@ Served through the app factory so importing this module has no side effects:
 from __future__ import annotations
 
 from fastapi import FastAPI
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
 from apps.api.config.settings import Settings, get_settings
 from apps.api.middleware.auth import ApiKeyMiddleware
@@ -65,5 +66,8 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    # automatic span per request (health checks and per-chunk ASGI spans left out as noise)
+    FastAPIInstrumentor.instrument_app(app, excluded_urls="health", exclude_spans=["receive", "send"])
 
     return app

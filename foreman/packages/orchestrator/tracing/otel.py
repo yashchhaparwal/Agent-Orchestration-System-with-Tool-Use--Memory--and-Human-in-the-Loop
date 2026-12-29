@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
+from langgraph.errors import GraphBubbleUp
 from opentelemetry import trace
 from opentelemetry.sdk.resources import SERVICE_NAME, Resource
 from opentelemetry.sdk.trace import TracerProvider
@@ -19,12 +20,13 @@ from opentelemetry.sdk.trace.export import (
     SimpleSpanProcessor,
     SpanExporter,
 )
-from opentelemetry.trace import Span
+from opentelemetry.trace import Span, Status, StatusCode
 
 from packages.shared.config import Settings
 
 _TRACER_NAME = "foreman"
 _provider: TracerProvider | None = None
+_otlp_attached = False
 
 
 def configure_tracing(
@@ -35,7 +37,7 @@ def configure_tracing(
     An explicitly passed exporter is wired through a SimpleSpanProcessor so spans are visible
     synchronously (what tests need); the OTLP exporter uses batching.
     """
-    global _provider
+    global _provider, _otlp_attached
     if _provider is None:
         _provider = TracerProvider(
             resource=Resource.create({SERVICE_NAME: settings.otel_service_name})
@@ -43,11 +45,12 @@ def configure_tracing(
         trace.set_tracer_provider(_provider)
     if exporter is not None:
         _provider.add_span_processor(SimpleSpanProcessor(exporter))
-    elif settings.otel_exporter_otlp_endpoint:
+    elif settings.otel_exporter_otlp_endpoint and not _otlp_attached:
         from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
 
         otlp = OTLPSpanExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True)
         _provider.add_span_processor(BatchSpanProcessor(otlp))
+        _otlp_attached = True  # once only: the worker calls this for every task
     return _provider
 
 
@@ -67,9 +70,24 @@ def _set_attributes(span: Span, attrs: dict[str, Any]) -> None:
 
 @contextmanager
 def span(name: str, **attrs: Any) -> Iterator[Span]:
-    with get_tracer().start_as_current_span(name) as s:
+    """Open a child span. Real exceptions mark it failed; a LangGraph pause does not.
+
+    ``interrupt()`` stops the graph by raising, so exception handling is done here instead of by
+    the SDK, which would report every wait for a human as an error.
+    """
+    with get_tracer().start_as_current_span(
+        name, record_exception=False, set_status_on_exception=False
+    ) as s:
         _set_attributes(s, attrs)
-        yield s
+        try:
+            yield s
+        except GraphBubbleUp:
+            s.set_attribute("interrupted", True)
+            raise
+        except Exception as e:
+            s.record_exception(e)
+            s.set_status(Status(StatusCode.ERROR, f"{type(e).__name__}: {e}"))
+            raise
 
 
 @contextmanager
