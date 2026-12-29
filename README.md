@@ -45,21 +45,20 @@ The example domain is consumer-credit claims, using synthetic data.
 ## How it works
 
 ```mermaid
-flowchart TD
-    U([User request]) --> M[Recall memory]
-    M --> P[Supervisor plans]
-    P -->|low confidence| H{{Human review}}
-    P --> S[Specialist agents<br/>research · analysis · writing · code]
-    S <--> G{Permission gate}
-    G -->|allowed| T[MCP tools<br/>web · files · sandbox · database · actions]
-    G -->|destructive or risky| H
+flowchart LR
+    U([Request]) --> P[Supervisor<br/>plans]
+    P --> S[Specialist<br/>agents]
+    S <--> G{Permission<br/>gate}
+    G <-->|allowed| T[MCP tools]
     S --> R[Reviewer]
-    R -->|rejected: retry with feedback| S
+    R -->|retry| S
+    R -->|accepted| D([Deliverable])
+    G -->|risky action| H{{Human review}}
     R -->|repeated failure| H
     H -->|decision| S
-    R -->|accepted| D([Deliverable])
-    D --> L[(Memory and trace)]
 ```
+
+The supervisor can also ask a person to approve its plan. Memory is recalled before planning and updated after delivery.
 
 ## Engineering highlights
 
