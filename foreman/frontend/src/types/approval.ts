@@ -76,6 +76,7 @@ export interface ApprovalRequest {
   context: ApprovalContext
   status: ApprovalStatus
   decision: DecisionKind | null
+  decision_payload?: { arguments?: unknown } | null
   decided_by: string | null
   reason: string | null
   created_at: string

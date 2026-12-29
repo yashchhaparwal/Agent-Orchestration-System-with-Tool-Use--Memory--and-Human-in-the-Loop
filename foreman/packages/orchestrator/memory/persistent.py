@@ -747,6 +747,18 @@ class ApprovalStore:
                 stmt = stmt.where(ApprovalRow.status == status)
             return [self.view(r) for r in s.scalars(stmt).all()]
 
+    def edited_calls(self, task_id: str) -> Sequence[ApprovalRow]:
+        """Tool calls a human changed before allowing them, oldest first."""
+        with self._sessions() as s:
+            stmt = (
+                select(ApprovalRow)
+                .where(ApprovalRow.task_id == task_id)
+                .where(ApprovalRow.kind == "tool_call")
+                .where(ApprovalRow.status == ApprovalStatus.MODIFIED.value)
+                .order_by(ApprovalRow.id)
+            )
+            return s.scalars(stmt).all()
+
     @staticmethod
     def view(row: ApprovalRow) -> dict[str, Any]:
         return {

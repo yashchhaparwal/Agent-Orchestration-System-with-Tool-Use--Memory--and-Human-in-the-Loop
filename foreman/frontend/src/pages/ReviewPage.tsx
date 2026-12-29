@@ -9,6 +9,7 @@ import { useTask, useApprovals, useDecide } from '@/api/hooks'
 import { DomainBadge, ConfidenceBar } from '@/components/Badges'
 import TaskForm from '@/components/TaskForm'
 import ArgumentsForm, { isSimple, type Arguments } from '@/components/ArgumentsForm'
+import EmailView, { isEmail } from '@/components/EmailView'
 import { Pill, shortTime } from '@/components/ui'
 import type { AgentDomain } from '@/types'
 import type {
@@ -74,6 +75,7 @@ const TAB_LABELS: Record<Tab, string> = {
 function TaskDetailPanel({ request, onClose }: { request: ApprovalRequest; onClose: () => void }) {
   const ctx = request.context ?? {}
   const action = request.proposed_action ?? {}
+  const edited = request.decision === 'modify' ? request.decision_payload?.arguments : undefined
   const plan: PlanSubtask[] = action.plan?.subtasks ?? ctx.plan ?? []
   const results = ctx.completed_subtasks ?? []
   const memories = ctx.memories ?? []
@@ -226,9 +228,27 @@ function TaskDetailPanel({ request, onClose }: { request: ApprovalRequest; onClo
                   <Pill value={action.risk ?? 'n/a'} />
                 </div>
               )}
-              <pre className="code-block text-slate-300 whitespace-pre-wrap leading-relaxed">
-                {pretty(request.kind === 'tool_call' ? action.arguments : action)}
-              </pre>
+              {request.kind === 'tool_call' && isEmail(action.arguments) ? (
+                <>
+                  {isEmail(edited) && (
+                    <>
+                      <p className="label">Approved version, edited by {request.decided_by}</p>
+                      {request.reason && (
+                        <p className="text-xs text-slate-400">Why: {request.reason}</p>
+                      )}
+                      <EmailView email={edited} />
+                    </>
+                  )}
+                  <p className="label pt-2">
+                    {isEmail(edited) ? "Agent's original draft, not used" : "Agent's draft"}
+                  </p>
+                  <EmailView email={action.arguments} />
+                </>
+              ) : (
+                <pre className="code-block text-slate-300 whitespace-pre-wrap leading-relaxed">
+                  {pretty(request.kind === 'tool_call' ? action.arguments : action)}
+                </pre>
+              )}
               {!!action.other_pending?.length && (
                 <p className="text-xs text-slate-500">
                   Also waiting after this: {action.other_pending.join(', ')}

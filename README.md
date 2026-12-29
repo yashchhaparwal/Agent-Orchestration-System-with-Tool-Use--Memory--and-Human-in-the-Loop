@@ -5,7 +5,7 @@
 **AI agents that plan, act and check each other's work, and stop to ask a human before anything irreversible.**
 
 [![Live demo](https://img.shields.io/badge/Live_demo-open-6d5dfc?style=for-the-badge)](https://foreman-demo-gold.vercel.app)
-[![Watch the video](https://img.shields.io/badge/Video-40_seconds-1f6feb?style=for-the-badge)](demo%20video/foreman-demo.mp4)
+[![Watch the video](https://img.shields.io/badge/Video-48_seconds-1f6feb?style=for-the-badge)](demo%20video/foreman-demo.mp4)
 [![Technical docs](https://img.shields.io/badge/Docs-technical-2ea44f?style=for-the-badge)](foreman/README.md)
 [![MIT license](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
 
@@ -18,7 +18,7 @@
 ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-<a href="https://foreman-demo-gold.vercel.app"><img src="docs/media/foreman-demo.gif" alt="Walkthrough of Foreman: a question is planned, answered by an agent, reviewed, traced, and escalated to a human" width="860"></a>
+<a href="https://foreman-demo-gold.vercel.app"><img src="docs/media/foreman-demo.gif" alt="Walkthrough of Foreman: agents review a claim and draft an email, stop for a human, and the corrected version is approved but never sent by the software" width="860"></a>
 
 <sub>The live demo replays real recorded runs. It needs no sign-in and is read-only.</sub>
 

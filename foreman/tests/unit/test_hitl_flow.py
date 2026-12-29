@@ -13,6 +13,7 @@ from typing import Any
 
 from langgraph.checkpoint.memory import MemorySaver
 
+from packages.orchestrator.graph.nodes.synthesize import HumanEdit, drop_superseded
 from packages.orchestrator.graph.serde import checkpoint_serde
 from packages.shared.types.approval import ApprovalDecision, DecisionKind
 from packages.shared.types.task import TaskOptions
@@ -103,6 +104,27 @@ async def test_l2_modify_runs_with_the_edited_arguments(tmp_path: Path) -> None:
     final = await sc.decide(task_id, d(DecisionKind.MODIFY, arguments=edited), checkpointer=saver)
     assert final["status"] == "done"
     assert sc.registry.invoked[0].arguments == edited
+    prompt = synthesis_prompt(sc)
+    assert "## Approved version — actions_send_email in C" in prompt and "Dear lender" in prompt
+
+
+def synthesis_prompt(sc: Scenario) -> str:
+    asked = [str(c["messages"][-1]["content"]) for c in sc.calls]
+    return next(m for m in reversed(asked) if "Assemble the final deliverable" in m)
+
+
+def test_the_superseded_draft_is_removed_from_the_results() -> None:
+    draft = "Dear Sir, [Sender Name] writes about loan 464 and its missed payments."
+    edit = HumanEdit(
+        subtask_id="D",
+        tool="actions_send_email",
+        proposed={"to": "a@example.test", "body": draft},
+        approved={"to": "a@example.test", "body": "Dear Sir, Alex Morgan writes."},
+    )
+    kept = drop_superseded(f"Letter:\n{draft}\nTo a@example.test", [edit])
+    assert "[Sender Name]" not in kept and "a@example.test" in kept
+    unchanged = edit.model_copy(update={"approved": edit.proposed})
+    assert draft in drop_superseded(draft, [unchanged])
 
 
 async def test_l2_modify_with_bad_arguments_does_not_execute(tmp_path: Path) -> None:
@@ -122,6 +144,7 @@ async def test_l2_modify_with_bad_arguments_does_not_execute(tmp_path: Path) -> 
         if m.get("role") == "tool" and str(m.get("tool_call_id", "")).startswith("email-C-")
     ]
     assert tool_msg and "do not match the tool schema" in tool_msg[-1]["content"]
+    assert "Approved version" not in synthesis_prompt(sc)  # the edit never ran
 
 
 async def test_l2_reject_tells_the_agent_why_and_it_carries_on(tmp_path: Path) -> None:

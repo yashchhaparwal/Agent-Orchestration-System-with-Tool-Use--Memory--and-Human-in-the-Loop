@@ -15,7 +15,8 @@ export default function Markdown({ children }: { children: string }) {
           a: ({ href, children: label }) => (
             // the address is shown too, so a link cannot pretend to go somewhere else
             <a href={href} target="_blank" rel="noreferrer noopener">
-              {label} <span className="text-slate-500">({href})</span>
+              {label}
+              {href !== `mailto:${label}` && <span className="text-slate-500"> ({href})</span>}
             </a>
           ),
         }}
