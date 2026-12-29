@@ -5,7 +5,7 @@
 **AI agents that plan, act and check each other's work, and stop to ask a human before anything irreversible.**
 
 [![Live demo](https://img.shields.io/badge/Live_demo-open-6d5dfc?style=for-the-badge)](https://foreman-demo-gold.vercel.app)
-[![Watch the video](https://img.shields.io/badge/Video-40_seconds-1f6feb?style=for-the-badge)](docs/media/foreman-demo.mp4)
+[![Watch the video](https://img.shields.io/badge/Video-40_seconds-1f6feb?style=for-the-badge)](demo%20video/foreman-demo.mp4)
 [![Technical docs](https://img.shields.io/badge/Docs-technical-2ea44f?style=for-the-badge)](foreman/README.md)
 
 ![Python](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white)
