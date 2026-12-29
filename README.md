@@ -7,6 +7,7 @@
 [![Live demo](https://img.shields.io/badge/Live_demo-open-6d5dfc?style=for-the-badge)](https://foreman-demo-gold.vercel.app)
 [![Watch the video](https://img.shields.io/badge/Video-40_seconds-1f6feb?style=for-the-badge)](demo%20video/foreman-demo.mp4)
 [![Technical docs](https://img.shields.io/badge/Docs-technical-2ea44f?style=for-the-badge)](foreman/README.md)
+[![MIT license](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
 
 ![Python](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C)
@@ -96,6 +97,12 @@ Then open http://localhost:3000. Windows steps without `make` are in the [techni
 
 - The live demo is a recording. The full system needs its worker, tool servers and databases running.
 - On free model tiers, runs can take many minutes and may fail when providers hit their limits.
+
+## Contributing
+
+Issues and pull requests are welcome. Start with the [contributing guide](CONTRIBUTING.md).
+
+Released under the [MIT License](LICENSE).
 
 ---
 

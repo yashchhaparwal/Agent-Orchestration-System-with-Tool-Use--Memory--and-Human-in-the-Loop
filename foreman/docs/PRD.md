@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Working name | **Foreman** (a supervisor that delegates work, checks it, and asks before doing anything irreversible). Rename freely. |
-| Owner | Sayed Mohammad Firdousi |
+| Owner | Yash Chhaparwal |
 | Drafted | 27 August 2026 |
 | Status | Pre-build |
 | Source of truth for concepts | `../PROJECT-15-DEEP-DIVE.md` |

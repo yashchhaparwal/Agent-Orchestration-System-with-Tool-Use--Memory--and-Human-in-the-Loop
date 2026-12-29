@@ -5,7 +5,7 @@ description = "Agent orchestration system with gated MCP tool use, three-tier me
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
-authors = [{ name = "Sayed Mohammad Firdousi" }]
+authors = [{ name = "Yash Chhaparwal" }]
 dependencies = [
     # orchestration
     "langgraph>=0.4",
