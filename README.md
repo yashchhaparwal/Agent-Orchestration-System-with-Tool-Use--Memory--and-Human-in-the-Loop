@@ -44,19 +44,7 @@ The example domain is consumer-credit claims, using synthetic data.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    U([Request]) --> P[Supervisor<br/>plans]
-    P --> S[Specialist<br/>agents]
-    S <--> G{Permission<br/>gate}
-    G <-->|allowed| T[MCP tools]
-    S --> R[Reviewer]
-    R -->|retry| S
-    R -->|accepted| D([Deliverable])
-    G -->|risky action| H{{Human review}}
-    R -->|repeated failure| H
-    H -->|decision| S
-```
+<img src="docs/media/how-it-works.svg" alt="A supervisor plans a request, specialist agents work through a permission gate, a reviewer checks results, and a human decides on risky actions or repeated failures" width="100%">
 
 The supervisor can also ask a person to approve its plan. Memory is recalled before planning and updated after delivery.
 
