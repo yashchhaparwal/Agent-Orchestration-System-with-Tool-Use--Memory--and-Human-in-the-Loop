@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434/v1"
     tokenrouter_free_api_key: str = ""
     tokenrouter_base_url: str = ""
+    nvidia_api_key: str = ""
+    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
 
     # --- LLM: optional paid providers ---
     enable_paid_providers: bool = False

@@ -42,6 +42,12 @@ providers:
     verified: true
     limits: {concurrency: 1}
     notes: "tokenrouter.com (https://api.tokenrouter.com/v1). Free key can call qwen/qwen3.8-max-free only; deepseek-v4-pro-0813-free = no access, nemotron:free = needs credit"
+  nvidia:
+    base_url_env: NVIDIA_BASE_URL
+    api_key_env: NVIDIA_API_KEY
+    free_tier: true
+    limits: {concurrency: 1, rpm: 40}
+    notes: "build.nvidia.com free key, for prototyping; ~40 requests/minute reported. nemotron-3-ultra passes chat, tools and JSON; kimi, minimax, step and inkling timed out on 30 Dec 2026"
   tokenrouter:
     base_url_env: TOKENROUTER_BASE_URL
     api_key_env: TOKENROUTER_API_KEY
@@ -63,20 +69,22 @@ roles:
   supervisor:                       # plan + synthesise: strongest reasoning, reliable JSON
     chain:
       - {provider: explabs,          model: gpt-6-astra}               # paid opt-in; first when enabled
-      - {provider: mistral,          model: mistral-medium-latest}     # passed every Day-0 check in <1 s
+      - {provider: nvidia,           model: nvidia/nemotron-3-ultra-550b-a55b}  # passed every check in ~2 s (30 Dec 2026)
       - {provider: groq,             model: openai/gpt-oss-120b}       # planning prompts are short: fast and reliable here; synthesis may 413 (8k TPM) and fall through
       - {provider: tokenrouter_free, model: qwen/qwen3.8-max-free}     # strongest free option; capacity not guaranteed (503 cold), ~100 s calls
       - {provider: gemini,           model: gemini-3.5-flash}          # tiny free daily quota
+      - {provider: mistral,          model: mistral-medium-latest}     # 402 without a paid plan (Dec 2026), so last
     effort: high
     # mistral-large-latest timed out / 5xx'd on every Day-0 call (free-tier overload). Re-test with `make smoke`
     # and move it to the front of this chain if it recovers. Supervisor bake-off (medium vs qwen3.8-max) in Phase 6.
   specialist:                       # tool loops: most of the volume; every entry must take >10k-token requests
     chain:
       - {provider: explabs,          model: gpt-6-astra}               # paid opt-in; no free-tier TPM caps
-      - {provider: mistral,          model: mistral-medium-latest}
+      - {provider: nvidia,           model: nvidia/nemotron-3-ultra-550b-a55b}
       - {provider: tokenrouter_free, model: qwen/qwen3.8-max-free}
       - {provider: gemini,           model: gemini-3.5-flash}
-      - {provider: groq,             model: openai/gpt-oss-120b}   # last resort: 8k TPM, so only short prompts get through (413 falls through)
+      - {provider: groq,             model: openai/gpt-oss-120b}   # 8k TPM, so only short prompts get through (413 falls through)
+      - {provider: mistral,          model: mistral-medium-latest}   # needs a paid plan, so last
     effort: medium
   reviewer:                         # must be a different family from supervisor and specialists
     chain:
@@ -86,7 +94,8 @@ roles:
   cheap:                            # memory extractor, gate classifier, summaries (short prompts)
     chain:
       - {provider: groq,    model: openai/gpt-oss-20b}
-      - {provider: mistral, model: ministral-14b-latest}
+      - {provider: nvidia,  model: nvidia/nemotron-3-ultra-550b-a55b}
+      - {provider: mistral, model: ministral-14b-latest}   # needs a paid plan, so last
     effort: low
   embedding:
     chain:
